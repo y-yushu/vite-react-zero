@@ -10,7 +10,7 @@
 
 | 项 | 说明 |
 |----|------|
-| 名称 | `departure-intelligence-ai-h5` |
+| 名称 | `vite-react-zero` |
 | 形态 | Vite SPA |
 | 包管理器 | **pnpm**（勿用 npm / yarn） |
 | 语言 | TypeScript（以仓库内 `tsconfig*.json` 为准） |
@@ -23,12 +23,12 @@
 | 构建 | Vite 8 | `@vitejs/plugin-react`；`vite-plugin-svgr`；开发代理 `/api` |
 | UI | React 19 | 函数组件 + Hooks |
 | 路由 | React Router 8 | `createBrowserRouter`，**History 模式（无 `#`）** |
-| 样式 | Tailwind CSS 3 | PostCSS + Autoprefixer |
+| 样式 | Tailwind CSS 4 | `@tailwindcss/vite`；CSS 入口 `@import 'tailwindcss'` |
 | 图标 | SVGR + Icon | `*.svg?react` + [`src/components/Icon.tsx`](src/components/Icon.tsx) |
 | 状态 | Zustand 5 | 客户端全局状态；一领域一 store |
 | HTTP | Axios | 统一实例与拦截器，见 `src/utils/request.ts` |
-| 规范 | ESLint 10 | flat config + `typescript-eslint` + React Hooks / Refresh |
-| 格式化 | Prettier 3 | `eslint-config-prettier`；`prettier-plugin-tailwindcss` |
+| 规范 | ESLint | flat config（`eslint.config.js`）；勿改回 `.eslintrc` |
+| 格式化 | Prettier | 以 `.prettierrc.json` 为准；`eslint-config-prettier` + `prettier-plugin-tailwindcss` |
 
 未引入：Hash 路由、Redux、TanStack Query、iconfont 字体 / sprite、完整鉴权流、husky / lint-staged。
 
@@ -38,7 +38,7 @@
 src/
   main.tsx              # 入口
   App.tsx               # 仅渲染 <RouterProvider />
-  index.css             # Tailwind 三层指令 + 全局基础样式
+  index.css             # `@import 'tailwindcss'` + 全局基础样式
   layouts/              # 布局（含 <Outlet />）
   pages/                # 路由页面
   components/           # 通用组件（含 Icon）
@@ -52,9 +52,9 @@ src/
   vite-env.d.ts         # ImportMetaEnv + *.svg?react
 ```
 
-环境变量：`.env.example`、`.env.development`（`VITE_API_BASE_URL`）。
+环境变量：`.env.production`、`.env.development`（`VITE_API_BASE_URL`）。
 
-根目录配置：`vite.config.ts`、`tailwind.config.js`、`postcss.config.js`、`eslint.config.js`、`.prettierrc.json`、`.editorconfig`。
+根目录配置：`vite.config.ts`（含 `@tailwindcss/vite`）、`eslint.config.js`、`.prettierrc.json`、`.editorconfig`。
 
 ## 图标（SVG）
 
@@ -91,7 +91,9 @@ src/
 
 ## 样式
 
-- 优先 Tailwind utility；入口 `src/index.css`
+- 优先 Tailwind utility；入口 [`src/index.css`](src/index.css)（`@import 'tailwindcss'`）
+- 通过 Vite 插件集成，**无** `tailwind.config.js` / `postcss.config.js`
+- 主题与自定义优先写在 CSS（`@theme` 等），勿回退到 Tailwind 3 的 JS 配置习惯
 
 ## 代码风格
 
@@ -114,5 +116,5 @@ pnpm lint:fix
 2. 保持 **History 路由（无 `#`）**。
 3. 无业务域：勿编造真实接口/产品文案；演示代码可删改。
 4. 新页面：`pages` + `router`；状态：`stores`；类型：`types`；接口：`api` + 统一 `request`；图标：`assets/svgs` + `Icon`。
-5. 沿用 Tailwind **3**、ESLint flat、Prettier、Axios、SVGR。
+5. 沿用 Tailwind **4**（`@tailwindcss/vite`）、ESLint flat、Prettier、Axios、SVGR。
 6. 改动小而聚焦；勿擅自加 husky 或未请求依赖。
