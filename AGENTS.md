@@ -99,6 +99,25 @@ src/
 
 以 [`.prettierrc.json`](.prettierrc.json) 为准：`semi: false`，`singleQuote: true`，`trailingComma: "none"`，`printWidth: 155`，`arrowParens: "avoid"`。
 
+### 注释
+
+编写或修改代码时，在合理位置**及时**补充注释；语言与现有代码一致，优先 **中文**。
+
+**应当注释：**
+
+- 模块 / 导出类型 / 公共函数：简短 JSDoc，说明用途、关键约定或返回含义（参考 `src/types/api.ts`、`src/api/example.ts`）
+- 非显而易见的逻辑：业务规则、边界条件、兼容性、临时方案、与后端/协议的约定（写「为什么」，而非复述代码在做什么）
+- 拦截器、鉴权、环境差异、魔法数字、特殊分支等易踩坑处
+- 预留扩展点或刻意未实现的行为（可用 `// 预留：...`）
+
+**不必注释：**
+
+- 仅重复变量名 / 函数名、或一眼可读的语句
+- 逐行「叙事式」注释、大段装饰性分隔线
+- 已由 TypeScript 类型充分表达的内容（除非补充类型无法表达的约束）
+
+注释应与代码同步更新；删除或改写逻辑时同步删改对应注释，避免过时误导。
+
 ## 常用命令
 
 ```bash
@@ -118,3 +137,4 @@ pnpm lint:fix
 4. 新页面：`pages` + `router`；状态：`stores`；类型：`types`；接口：`api` + 统一 `request`；图标：`assets/svgs` + `Icon`。
 5. 沿用 Tailwind **4**（`@tailwindcss/vite`）、ESLint flat、Prettier、Axios、SVGR。
 6. 改动小而聚焦；勿擅自加 husky 或未请求依赖。
+7. 按「代码风格 → 注释」在合理处及时加注释（公共 API、非显然逻辑、约定与预留）；禁止无意义废话注释；改代码时同步维护注释。
