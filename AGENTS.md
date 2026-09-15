@@ -41,7 +41,7 @@ src/
   index.css             # `@import 'tailwindcss'` + 全局基础样式
   layouts/              # 布局（含 <Outlet />）
   pages/                # 路由页面
-  components/           # 通用组件（含 Icon）
+  components/           # 通用组件（可扩展组件采用一组件一文件夹）
   router/               # createBrowserRouter 路由表
   stores/               # Zustand（useXxxStore）
   api/                  # 按领域拆分的接口函数
@@ -95,7 +95,35 @@ src/
 - 通过 Vite 插件集成，**无** `tailwind.config.js` / `postcss.config.js`
 - 主题与自定义优先写在 CSS（`@theme` 等），勿回退到 Tailwind 3 的 JS 配置习惯
 
+### Tailwind 4：引用 CSS 变量
+
+仅把自定义属性当作 utility 值时，用 **括号简写**，不要包 `var()`，也不要用方括号任意值：
+
+| 错误（v3 习惯 / 会触发提示） | 正确（v4） |
+|---|---|
+| `border-[var(--ks-rule)]` | `border-(--ks-rule)` |
+| `bg-[var(--ks-graphite-2)]` | `bg-(--ks-graphite-2)` |
+| `text-[var(--ks-champagne)]` | `text-(--ks-champagne)` |
+| `hover:border-[var(--ks-rule)]` | `hover:border-(--ks-rule)` |
+| `outline-[var(--ks-patina)]` | `outline-(--ks-patina)` |
+
+前缀、变体同样适用：`before:bg-(--ks-kinpaku)`、`group-hover:text-(--ks-kinpaku-pale)`、`focus-visible:outline-(--ks-patina)`。
+
+**仍须用方括号**（值不是「单独一个自定义属性」）：
+
+- CSS 函数：`bg-[color-mix(in_oklch,var(--ks-kinpaku)_12%,transparent)]`、`bg-[linear-gradient(...)]`
+- 组合值：`shadow-[0_0_12px_var(--ks-patina)]`
+- 无对应 scale 的任意尺寸：`text-[0.625rem]`；有等价 scale 时优先用 scale（如 `xl:w-[17rem]` → `xl:w-68`）
+
+写 class 前先对照：值若只是 `--token`，一律 `utility-(--token)`。
+
 ## 代码风格
+
+### 组件目录
+
+- 在 `src/components/` 中新增组件时，原则上一个组件使用一个同名文件夹，入口使用 `index.tsx`。
+- 与组件相关的类型、Hook、样式、测试和子组件放在该组件目录内，方便后续扩展。
+- 仅内容非常简单且明确不会扩展的基础组件，可以保留为单文件。
 
 以 [`.prettierrc.json`](.prettierrc.json) 为准：`semi: false`，`singleQuote: true`，`trailingComma: "none"`，`printWidth: 155`，`arrowParens: "avoid"`。
 
@@ -135,6 +163,6 @@ pnpm lint:fix
 2. 保持 **History 路由（无 `#`）**。
 3. 无业务域：勿编造真实接口/产品文案；演示代码可删改。
 4. 新页面：`pages` + `router`；状态：`stores`；类型：`types`；接口：`api` + 统一 `request`；图标：`assets/svgs` + `Icon`。
-5. 沿用 Tailwind **4**（`@tailwindcss/vite`）、ESLint flat、Prettier、Axios、SVGR。
+5. 沿用 Tailwind **4**（`@tailwindcss/vite`）、ESLint flat、Prettier、Axios、SVGR。引用 CSS 变量用 `border-(--ks-rule)` 这类括号简写，禁止 `border-[var(--ks-rule)]`（见「样式 → Tailwind 4：引用 CSS 变量」）。
 6. 改动小而聚焦；勿擅自加 husky 或未请求依赖。
 7. 按「代码风格 → 注释」在合理处及时加注释（公共 API、非显然逻辑、约定与预留）；禁止无意义废话注释；改代码时同步维护注释。
